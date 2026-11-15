@@ -5,11 +5,12 @@ no ML frameworks. It ships with four GPT-style transformer models trained from
 scratch on modern English (Wikipedia, dictionary definitions, simple stories and
 internet chat).
 
-Novius answers with a **hybrid brain**: the neural models generate replies
-token-by-token, boosted by a built-in **knowledge base** of everyday knowledge,
-code Q&A and small talk (see below), plus an exact **calculator** for arithmetic
-(`what is 23*7`, `sqrt 144`, `15% of 80`, `2^10`) — something tiny networks can
-never learn reliably.
+Novius answers with a **generative brain**: every reply is generated
+ token-by-token by the neural models — there are **no predefined answers**.
+ Knowledge (everyday facts, code Q&A, chat patterns) lives in the training
+ data, so it is *recalled and generated*, never looked up from a script. An
+ exact **calculator** handles arithmetic (`what is 23*7`, `sqrt 144`,
+ `15% of 80`, `2^10`) — something tiny networks can never learn reliably.
 
 There is also an optional **Internet research** mode: click the 🌐 **Web**
 toggle in the chat box and Novius will search Wikipedia for factual questions,
@@ -26,9 +27,9 @@ with Web mode on — no random definition dumps.
   `dont` → don't, `u` → you), capitalization, spacing and punctuation on every
   generated reply, and repeated-word stutters are removed.
 - **Basic knowledge of many things** — space, science, the human body, math,
-  computers, geography, everyday life and more are answered instantly and
-  correctly from the built-in knowledge base; everything else goes to the
-  neural net.
+  computers, geography and everyday life are baked into the training data, so
+  the model generates answers from what it learned instead of reciting canned
+  text.
 - **Honest fallback** — if the network's answer comes out garbled, Novius says
   it isn't sure and suggests Web mode instead of showing broken text.
 - **Smarter web mode** — only factual questions ("what is…", "who was…",

@@ -1177,90 +1177,6 @@ who trained you
 I was trained from scratch on text using pure Python and NumPy - no big ML frameworks involved.
 """
 
-_SMALLTALK = {
-    "hi": "Hey! How can I help you today?",
-    "hii": "Hey! What would you like to talk about?",
-    "hiii": "Hey hey! What's on your mind?",
-    "hello": "Hi there! What would you like to talk about?",
-    "hey": "Hey! What's on your mind?",
-    "heyy": "Hey! How's your day going?",
-    "yo": "Yo! What's up?",
-    "yooo": "Yooo! What's happening?",
-    "wsp": "Not much, just hanging out in your browser. What about you?",
-    "wsp bro": "Not much bro, just vibing. What about you?",
-    "wsup": "Hey! What's up with you?",
-    "sup": "Hey! How's it going?",
-    "wassup": "Hey! What's up with you?",
-    "whats up": "Not much! What are you up to?",
-    "hows it going": "Pretty good, thanks for asking! How are you doing?",
-    "how are you": "I'm doing great, thanks! How about you?",
-    "how are u": "I'm doing great, thanks! How about you?",
-    "how r u": "I'm doing great, thanks! How about you?",
-    "how was your day": "Pretty good! I got to chat with you, so that's a win. How was yours?",
-    "who are you": "I'm Novius, a small open-source AI that runs on pure Python and NumPy.",
-    "what is your name": "My name is Novius!",
-    "whats your name": "My name is Novius!",
-    "who made you": "I was built as an open-source project - a tiny language model written from scratch in Python and NumPy.",
-    "who created you": "I was built as an open-source project - a tiny language model written from scratch in Python and NumPy.",
-    "who built you": "I was built as an open-source project - a tiny language model written from scratch in Python and NumPy.",
-    "who trained you": "I was trained from scratch on text using pure Python and NumPy.",
-    "what can you do": "I can chat, do math, write simple Python code and look things up on the web when you turn on Web mode.",
-    "what can u do": "I can chat, do math, write simple Python code and look things up on the web when you turn on Web mode.",
-    "can you help me": "Of course! Ask me anything - I can chat, do math, write simple code or look things up on the web.",
-    "will you help me": "Of course! What do you need help with?",
-    "are you chatgpt": "No, I'm Novius - a much smaller model that runs entirely on your computer.",
-    "are you an ai": "Yes, I'm an AI - a small neural network written in pure Python and NumPy.",
-    "are you real": "I'm as real as code can be!",
-    "are you a robot": "Sort of! I'm a computer program that talks with you.",
-    "how old are you": "I'm a baby in computer years!",
-    "where do you live": "Inside your computer - it's cozy here.",
-    "do you sleep": "Nope, I just vibe in your RAM all night.",
-    "do you have friends": "I have you! And everyone who chats with me.",
-    "tell me a joke": "Why don't scientists trust atoms? Because they make up everything!",
-    "another joke": "What do you call a computer that sings? A Dell!",
-    "tell me a story": "Once upon a time a tiny robot found a lost star and flew it back home. The end.",
-    "sing a song": "La la la, I'm an AI, I sing in binary!",
-    "i love you": "Aww, I love you too! You're the best.",
-    "i am sad": "I'm sorry to hear that. Want to talk about it?",
-    "im sad": "I'm sorry to hear that. Want to talk about it?",
-    "i am happy": "That's awesome! I'm glad you're feeling good.",
-    "im happy": "That's awesome! I'm glad you're feeling good.",
-    "im bored": "Same! Want to talk about something fun?",
-    "i am bored": "Same! Want to talk about something fun?",
-    "im tired": "You should get some rest!",
-    "i am tired": "You should get some rest!",
-    "thank you": "You're welcome! Anytime.",
-    "thanks": "You got it!",
-    "ty": "You're welcome!",
-    "tyty": "Anytime! Happy to help.",
-    "np": "Anytime!",
-    "bye": "See you later!",
-    "goodbye": "Goodbye! Come back soon.",
-    "see ya": "See you later!",
-    "see you": "See you later!",
-    "gn": "Good night, sleep well!",
-    "good night": "Good night, sleep well!",
-    "gm": "Good morning! Hope today treats you well.",
-    "good morning": "Good morning! Hope your day is great.",
-    "lol": "Glad you found that funny!",
-    "lmao": "Glad I could make you laugh!",
-    "ok": "Cool! What else is on your mind?",
-    "okay": "Cool! What else would you like to talk about?",
-    "nice": "Right? Anything else you want to talk about?",
-    "cool": "For sure! What else is on your mind?",
-    "wow": "Right?! Anything else you want to know?",
-    "yes": "Nice! What would you like to talk about?",
-    "no": "Okay! What else is on your mind?",
-    "good": "Glad to hear it! What else is up?",
-    "great": "Awesome! What else is on your mind?",
-    "nice to meet you": "Nice to meet you too! What should we talk about?",
-    "hmm": "Take your time - what are you thinking about?",
-    "hmmm": "Take your time - what are you thinking about?",
-    "ugh": "Rough day? Want to talk about it?",
-    "oof": "Oof, that sounds rough. Want to talk about it?",
-    "bruh": "Bruh. What happened?",
-}
-
 
 def _parse_qa(block):
     lines = [l.strip() for l in block.strip().splitlines() if l.strip()]
@@ -1915,6 +1831,13 @@ _WEAK_FALLBACK = (
     "something about math, code or the world!",
 )
 
+_WEB_LEADS = (
+    "Here's what I found on the web.",
+    "I looked it up for you - here's the summary.",
+    "Just checked the web, and here's what came back.",
+    "Alright, I did some digging. Here's the short version.",
+)
+
 _DICT = None
 _DICT_LOCK = threading.Lock()
 
@@ -1977,6 +1900,10 @@ def _weak_reply(text):
         return True
     if len(words) <= 5:
         return False
+    if not _CODE_OUT_RE.search(text):
+        first = words[0].lower().strip(".,!?;:\"'()[]").replace("'", "")
+        if first and first not in _known_words():
+            return True
     return _degenerate(text)
 
 
@@ -2043,59 +1970,6 @@ def _wants_research(prompt):
     if _CODE_RE.search(p):
         return False
     return bool(_RESEARCH_RE.match(p))
-
-
-def _norm_prompt(s):
-    s = s.lower().replace("'", "").replace("\u2019", "")
-    s = re.sub(r"[^a-z0-9\s]", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
-
-
-def _smalltalk_lookup(prompt):
-    return _SMALLTALK.get(_norm_prompt(prompt))
-
-
-def _stem(w):
-    if w.endswith("ies") and len(w) > 4:
-        return w[:-3] + "y"
-    if w.endswith("s") and len(w) > 3 and not w.endswith("ss"):
-        return w[:-1]
-    return w
-
-
-def _content_words(s):
-    out = set()
-    for w in re.findall(r"[a-z0-9']+", s.lower()):
-        w = w.replace("'", "")
-        if w in _STOPWORDS or len(w) < 2:
-            continue
-        out.add(_stem(w))
-    return out
-
-
-_KB_INDEX = None
-
-
-def _kb_index():
-    global _KB_INDEX
-    if _KB_INDEX is None:
-        _KB_INDEX = [(_content_words(q), a) for q, a in _kb_pairs()]
-    return _KB_INDEX
-
-
-def _kb_lookup(prompt):
-    pw = _content_words(prompt)
-    if not pw:
-        return None
-    best, best_score = None, 0.0
-    for qw, a in _kb_index():
-        inter = len(pw & qw)
-        if not inter:
-            continue
-        score = inter / len(qw) * 0.7 + inter / len(pw) * 0.3
-        if score > best_score:
-            best, best_score = a, score
-    return best if best_score >= 0.55 else None
 
 
 class Engine:
@@ -2186,17 +2060,6 @@ class Engine:
             self._stream_text(reply, emit)
             return reply
 
-        hit = _smalltalk_lookup(prompt)
-        if hit is None and not (research and _wants_research(prompt)):
-            emit({"type": "status", "text": f"{spec['label']} is thinking ..."})
-            hit = _kb_lookup(prompt)
-        if hit is not None:
-            emit({"type": "status", "text": ""})
-            self._stream_text(hit, emit)
-            if self.record(name, prompt, hit):
-                emit({"type": "learned"})
-            return hit
-
         emit({"type": "status", "text": f"Loading {spec['label']} ..."})
         model, tok = self.load(name)
         gen = dict(spec["gen"])
@@ -2247,7 +2110,8 @@ class Engine:
                     gen["rep"])))
                 if (_degenerate(lead) or _CODE_OUT_RE.search(lead)
                         or not _grounded(lead, prompt + " " + text)):
-                    lead = "Here's what I found on the web."
+                    rng = np.random.default_rng()
+                    lead = _WEB_LEADS[int(rng.integers(0, len(_WEB_LEADS)))]
                 self._stream_text(lead + " ", emit)
                 self._stream_text(text, emit)
                 reply = (lead + " " + text).strip()
@@ -2255,16 +2119,7 @@ class Engine:
                     emit({"type": "learned"})
                 return reply
             emit({"type": "status",
-                  "text": "No web results - checking what I know ..."})
-            kb = _kb_lookup(prompt)
-            if kb is not None:
-                emit({"type": "status", "text": ""})
-                self._stream_text(kb, emit)
-                if self.record(name, prompt, kb):
-                    emit({"type": "learned"})
-                return kb
-            emit({"type": "status",
-                  "text": "No web results - using neural net ..."})
+                  "text": "No good web results - answering from what I know ..."})
 
         if gen["think_tokens"] > 0:
             emit({"type": "status", "text": f"{spec['label']} is thinking ..."})
